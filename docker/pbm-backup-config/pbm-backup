@@ -1,0 +1,5 @@
+## daily backups 
+0 23 * * * . /etc/default/pbm-cron; date && /usr/bin/pbm backup >> /var/log/pbm-backup.log 2>&1
+
+## checkup for deleting old backups
+0 0 * * * . /etc/default/pbm-cron; /usr/bin/pbm cleanup -y --older-than 30d --wait >> /var/log/pbm-cleanup.log 2>&1

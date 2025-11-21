@@ -1,0 +1,28 @@
+# Dependencies
+node_modules
+
+# yarn error logs
+yarn-error.log
+
+# Environment varibales
+.env*
+!.env.example
+!.env.github
+
+# Code coverage
+coverage
+
+# build folder
+dist
+
+# docker volume
+data
+
+# files
+files
+tsconfig.tsbuildinfo
+/certbot
+*_base64.txt
+
+docker/mongo-config/mongo-keys*
+docker/vozitel-init/CALLCENTER.sql
