@@ -3,19 +3,13 @@ version: "3"
 services:
   selenahomes-db:
     container_name: selenahomes-db
-    build:
-      context: .
-      dockerfile: mongo.Dockerfile
-    command: --replSet rs0 --keyFile /etc/mongo-keyfile --bind_ip_all --port ${DB_PORT}
+    image: mongo:7.0.9
     restart: always
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${DB_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD}
-      MONGO_INITDB_USERNAME: ${PBM_MONGO_USER}
-      MONGO_INITDB_PASSWORD: ${PBM_MONGO_PASSWORD}
-      MONGODB_REPLICA_SET_MODE: primary
     healthcheck:
-      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'selenahomes-db:27017'}]}) }" | mongosh --port ${DB_PORT} -u ${DB_USERNAME} -p ${DB_PASSWORD} --authenticationDatabase admin
+      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'${DB_HOST}:27017'}]}) }" | mongosh --port ${DB_PORT} -u ${DB_USERNAME} -p ${DB_PASSWORD} --authenticationDatabase admin
       interval: 5s
       timeout: 15s
       start_period: 5s
@@ -41,21 +35,6 @@ services:
     depends_on:
       selenahomes-db:
         condition: service_healthy
-
-  pbm:
-    build:
-      context: .
-      dockerfile: pbm.Dockerfile
-    container_name: pbm
-    environment:
-      - PBM_MONGODB_URI=mongodb://${PBM_MONGO_USER}:${PBM_MONGO_PASSWORD}@selenahomes-db:${DB_PORT}/?replicaSet=rs0&authSource=admin&directConnection=true
-      - PBM_LOG_LEVEL=info
-
-    volumes:
-      - pbm_data:/var/log
-      - pbm_backups:/backups
-    depends_on:
-      - selenahomes-db
 
   minio:
     image: minio/minio:latest

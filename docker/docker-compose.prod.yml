@@ -13,19 +13,13 @@ services:
         target: ${FRONT_PORT}
   selenahomes-db:
     container_name: selenahomes-db
-    build:
-      context: .
-      dockerfile: mongo.Dockerfile
-    command: --replSet rs0 --keyFile /etc/mongo-keyfile --bind_ip_all --port ${DB_PORT}
+    image: mongo:7.0.9
     restart: always
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${DB_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD}
-      MONGO_INITDB_USERNAME: ${PBM_MONGO_USER}
-      MONGO_INITDB_PASSWORD: ${PBM_MONGO_PASSWORD}
-      MONGODB_REPLICA_SET_MODE: primary
     healthcheck:
-      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'selenahomes-db:27017'}]}) }" | mongosh --port ${DB_PORT} -u ${DB_USERNAME} -p ${DB_PASSWORD} --authenticationDatabase admin
+      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'${DB_HOST}:27017'}]}) }" | mongosh --port ${DB_PORT} -u ${DB_USERNAME} -p ${DB_PASSWORD} --authenticationDatabase admin
       interval: 5s
       timeout: 15s
       start_period: 5s
@@ -44,28 +38,30 @@ services:
     ports:
       - published: ${PORT}
         target: ${PORT}
-  # nginx:
-  #   container_name: nginx
-  #   image: nginx:1.25.1-alpine
-  #   restart: always
-  #   ports:
-  #     - "80:80"
-  #     - "443:443"
-  #   environment:
-  #     - NGINX_ENV=${NGINX_ENV}
-  #     - NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx/conf.d/
-  #     - NGINX_FRONTEND_DOMAIN_NAME=${NGINX_FRONTEND_DOMAIN_NAME}
-  #     - NGINX_BACKEND_DOMAIN_NAME=${NGINX_BACKEND_DOMAIN_NAME}
-  #     - NGINX_UPSTREAM_FRONTEND=${NGINX_UPSTREAM_FRONTEND}
-  #     - NGINX_UPSTREAM_BACKEND=${NGINX_UPSTREAM_BACKEND}
-  #   volumes:
-  #     - ../nginx/nginx.conf:/etc/nginx/nginx.conf
-  #     - ../nginx/package-conf-${NGINX_ENV}/:/etc/nginx/templates/package-conf/
-  #     - ../certbot/conf:/etc/letsencrypt
-  #     - ../certbot/www:/var/www/certbot
-  #   depends_on:
-  #     - frontend
-  #     - backend
+  nginx:
+    container_name: nginx
+    image: nginx:1.25.1-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - NGINX_ENV=${NGINX_ENV}
+      - NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx/conf.d/
+      - NGINX_FRONTEND_DOMAIN_NAME=${NGINX_FRONTEND_DOMAIN_NAME}
+      - NGINX_BACKEND_DOMAIN_NAME=${NGINX_BACKEND_DOMAIN_NAME}
+      - NGINX_STORAGE_DOMAIN_NAME=${NGINX_STORAGE_DOMAIN_NAME}
+      - NGINX_UPSTREAM_FRONTEND=${NGINX_UPSTREAM_FRONTEND}
+      - NGINX_UPSTREAM_BACKEND=${NGINX_UPSTREAM_BACKEND}
+      - NGINX_UPSTREAM_STORAGE=${NGINX_UPSTREAM_STORAGE}
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ../nginx/package-conf-${NGINX_ENV}/:/etc/nginx/templates/package-conf/
+      - ../certbot/conf:/etc/letsencrypt
+      - ../certbot/www:/var/www/certbot
+    depends_on:
+      - frontend
+      - backend
   minio:
     image: minio/minio:latest
     container_name: selenahomes-minio
