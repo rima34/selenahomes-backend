@@ -5,6 +5,7 @@ import config from '../config/config.js';
 import applicationFileRoutes from '../modules/application/file-upload.routes.js';
 import applicationRoute from './application.route.js';
 import authRoute from './auth.route.js';
+import callsRoute from './calls.route.js';
 import categoryRoute from './category.route.js';
 import contactRoute from './contact.route.js';
 import fileRoutes from './file.routes.js';
@@ -66,6 +67,10 @@ const defaultIRoute: IRoute[] = [
   {
     path: '/application-files',
     route: applicationFileRoutes,
+  },
+  {
+    path: '/calls',
+    route: callsRoute,
   },
 ];
 

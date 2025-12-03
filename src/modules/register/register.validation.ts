@@ -26,6 +26,7 @@ const createRegisterBody: Record<keyof NewRegister, any> = {
         'Profile type must be one of: First-Time Buyer, Broker/Agent, or Investor',
     }),
   propertyId: Joi.string().custom(objectId),
+  availabilityTime: Joi.date().optional(),
 };
 
 export const validateCreateRegister = {

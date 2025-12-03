@@ -40,6 +40,9 @@ const registerSchema = new mongoose.Schema<IRegisterDoc, IRegisterModel>(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Property',
     },
+    availabilityTime: {
+      type: Date,
+    },
   },
   {
     timestamps: true,

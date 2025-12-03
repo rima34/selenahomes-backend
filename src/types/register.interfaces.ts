@@ -14,6 +14,7 @@ export interface IRegister {
   phoneNumber: string;
   profileType: ProfileType;
   propertyId?: string;
+  availabilityTime?: Date;
 }
 
 export interface IRegisterDoc extends IRegister, Document {}
