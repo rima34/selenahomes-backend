@@ -35,11 +35,29 @@ const propertySchema = new mongoose.Schema<IPropertyDoc, IPropertyModel>(
       required: true,
       min: 0,
     },
+    priceFrom: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    priceTo: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
     sizeArea: {
       type: String,
       trim: true,
     },
     size: {
+      type: String,
+      trim: true,
+    },
+    sizeFrom: {
+      type: String,
+      trim: true,
+    },
+    sizeTo: {
       type: String,
       trim: true,
     },
