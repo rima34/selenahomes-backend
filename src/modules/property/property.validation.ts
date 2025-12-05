@@ -88,6 +88,8 @@ export const validateUpdateProperty = {
       completionDate: Joi.date(),
       propertyTypes: Joi.array().items(Joi.string().custom(objectId)).optional(),
       replaceImages: Joi.string().valid('true', 'false').optional(),
+      beds: Joi.number().integer().min(0).optional(),
+      baths: Joi.number().integer().min(0).optional(),
     })
     .min(1),
 };
