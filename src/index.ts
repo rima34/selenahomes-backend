@@ -28,27 +28,29 @@ const createUserIfNotExists = async (name, email, password) => {
 
 // Connect to MongoDB and set up roles and users
 const initialize = async () => {
+  // Start the web server immediately so Railway can reach it
+  server = app.listen(config.port, '0.0.0.0', () => {
+    logger.info(`Listening to port ${config.port}`);
+  });
+
   try {
-    await mongoose.connect(config.mongoose.url).then(async () => {
-      logger.info('Connected to MongoDB');
+    // Connect to MongoDB
+    await mongoose.connect(config.mongoose.url);
+    logger.info('Connected to MongoDB');
 
-      // Initialize MinIO service
-      await initMinioService();
-
-      server = app.listen(config.port, () => {
-        logger.info(`Listening to port ${config.port}`);
-      });
-    });
-    // Create roles if they don't exist
-    // Create super-admin and admin users if they don't exist
+    // Create the default super-admin
     await createUserIfNotExists(
       'Super Admin',
       config.users.defaultSuperAdminUser.email,
       config.users.defaultSuperAdminUser.password
     );
+
+    // Try MinIO, but do not stop the website if MinIO is unavailable
+    initMinioService().catch((error) => {
+      logger.error(`MinIO initialization failed: ${error}`);
+    });
   } catch (error) {
-    logger.error(`Error during initialization: ${error}`);
-    process.exit(1);
+    logger.error(`Database initialization failed: ${error}`);
   }
 };
 
