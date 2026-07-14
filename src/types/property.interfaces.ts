@@ -9,12 +9,7 @@ export interface IProperty {
   images?: string[];
   status: string;
   price: number;
-  priceFrom: number;
-  priceTo: number;
-  sizeArea?: string;
-  size: string;
-  sizeFrom?: string;
-  sizeTo?: string;
+  size?: string;
   locationIframe?: string;
   handoverBy?: string;
   paymentPlan?: string;
